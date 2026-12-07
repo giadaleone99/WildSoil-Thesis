@@ -1,8 +1,6 @@
 ### Script with all data processing steps, resulting in clean data files 
 
 library(dplyr)
-#library(patchwork)
-#library(car)
 
 # soil data -------------------------------------------------------------
 soil_data_raw <- read.csv("data/soil_data_raw.csv")
@@ -322,7 +320,7 @@ N2O_data <- allflux_data %>%
   filter(gastype == "N2O") %>% 
   dplyr::rename(N2O_flux = best.flux)
 
-# PAR stuff
+# add time
 CO2_PS_data <- CO2_PS_data %>% 
   left_join(start_data, by = "UniqueID") 
 CO2_PS_data <- CO2_PS_data %>% 
@@ -346,7 +344,7 @@ flux_data <- flux_data %>%
   dplyr::select(-1:-5, -7:-9, -12:-17, -23, -29)
 flux_data <- flux_data[, c(9, 10, 2, 11, 12, 14, 15, 16, 3, 20, 21, 1, 7, 8, 13, 17, 18, 19, 4, 5, 6)]
 
-# more PAR stuff
+# add PAR
 par_data <- par_data %>% 
   mutate(date = str_sub(min.time, 1, 10),
          min = str_sub(min.time, 12, 16))
@@ -428,7 +426,7 @@ N2O_data <- allflux_data %>%
   filter(gastype == "N2O") %>% 
   dplyr::rename(N2O_flux = best.flux)
 
-# PAR stuff
+# add time
 CO2_PS_data <- CO2_PS_data %>% 
   left_join(start_data, by = "UniqueID") 
 CO2_PS_data <- CO2_PS_data %>% 
@@ -453,7 +451,7 @@ flux_data <- flux_data %>%
   dplyr::select(-1:-5, -7:-9, -12:-17, -23, -29)
 flux_data <- flux_data[, c(9, 10, 2, 11, 12, 14, 15, 16, 3, 20, 21, 1, 7, 8, 13, 17, 18, 19, 4, 5, 6)]
 
-# more PAR stuff
+# add PAR
 par_data <- par_data %>% 
   mutate(date = str_sub(min.time, 1, 10),
          min = str_sub(min.time, 12, 16))
@@ -468,7 +466,7 @@ for (j in 1:nrow(flux_data)) {
   }
 } 
 
-# create a df summing the gas data on the diff days for each plot
+# create a df summing the gas data on the different days for each plot
 plot_flux_data <- flux_data %>% 
   group_by(plotID) %>% 
   dplyr::summarise(CO2_PS_sum = sum(CO2_PS_flux), 
@@ -514,7 +512,7 @@ flux_data <- flux_data %>%
          normalized_N2O_flux = bestNormalize(N2O_flux)$x.t,
          addition_N2O_flux = N2O_flux + 1.471)
 
-# create df with only the last GHG measurements per plot and soil variables, does not have dung soil rn
+# create df with only the last GHG measurements per plot and soil variables
 last_flux_data <- flux_data %>% 
   filter(period == 3) %>% 
   filter(Days_Since_First %in% c(3, 4, 16, 46, 47)) %>% 
